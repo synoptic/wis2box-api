@@ -44,6 +44,12 @@ RUN pip3 install --force-reinstall numpy==2.3.5
 # install pygeoapi==0.23.3 from GitHub
 RUN pip3 install --no-cache-dir https://github.com/geopython/pygeoapi/archive/refs/tags/0.24.0.zip
 
+# leaflet.markercluster 2.0.0 removed the dist path pygeoapi 0.24.0 loads unversioned,
+# which breaks every items map; upstream pinned 1.5.3 in geopython/pygeoapi#2494
+RUN T=$(python3 -c 'import os,pygeoapi;print(os.path.dirname(pygeoapi.__file__))')/templates && \
+    grep -rl 'unpkg.com/leaflet.markercluster/' $T | xargs sed -i 's#unpkg.com/leaflet.markercluster/#unpkg.com/leaflet.markercluster@1.5.3/#g' && \
+    ! grep -rl 'unpkg.com/leaflet.markercluster/' $T
+
 # install WMO software
 RUN pip3 install --no-cache-dir \
     https://github.com/World-Meteorological-Organization/pywis-topics/archive/refs/tags/0.3.5.zip \
