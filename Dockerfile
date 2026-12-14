@@ -41,14 +41,11 @@ RUN /venv/bin/python3 -m pip install --no-cache-dir gunicorn gevent
 # force reinstall numpy to older version to avoid compatibility issues
 RUN pip3 install --force-reinstall numpy==2.3.5
 
-# install pygeoapi==0.23.3 from GitHub
-RUN pip3 install --no-cache-dir https://github.com/geopython/pygeoapi/archive/refs/tags/0.24.0.zip
-
-# leaflet.markercluster 2.0.0 removed the dist path pygeoapi 0.24.0 loads unversioned,
-# which breaks every items map; upstream pinned 1.5.3 in geopython/pygeoapi#2494
-RUN T=$(python3 -c 'import os,pygeoapi;print(os.path.dirname(pygeoapi.__file__))')/templates && \
-    grep -rl 'unpkg.com/leaflet.markercluster/' $T | xargs sed -i 's#unpkg.com/leaflet.markercluster/#unpkg.com/leaflet.markercluster@1.5.3/#g' && \
-    ! grep -rl 'unpkg.com/leaflet.markercluster/' $T
+# 0.25.0 is ahead of upstream wis2box-api (0.24.0): it fixes the job race in
+# concurrent process execution (wis2box#1166, geopython/pygeoapi#2479) and pins
+# leaflet.markercluster (geopython/pygeoapi#2494). Drop this change once
+# upstream wis2box-api installs 0.25.0 or later.
+RUN pip3 install --no-cache-dir https://github.com/geopython/pygeoapi/archive/refs/tags/0.25.0.zip
 
 # install WMO software
 RUN pip3 install --no-cache-dir \
