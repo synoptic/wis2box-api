@@ -45,7 +45,10 @@ RUN pip3 install --force-reinstall numpy==2.3.5
 # concurrent process execution (wis2box#1166, geopython/pygeoapi#2479) and pins
 # leaflet.markercluster (geopython/pygeoapi#2494). Drop this change once
 # upstream wis2box-api installs 0.25.0 or later.
-RUN pip3 install --no-cache-dir https://github.com/geopython/pygeoapi/archive/refs/tags/0.25.0.zip
+# The PyPI wheel, hash-pinned: PyPI files cannot be replaced, unlike a GitHub
+# archive, and pip refuses the download if the hash differs. Its pygeoapi
+# package is byte-identical to the 0.25.0 tag's.
+RUN pip3 install --no-cache-dir "https://files.pythonhosted.org/packages/84/e4/3592867d5ac0b0efa5f06ce470f74911b0097e12d730cb19eae189ee39f3/pygeoapi-0.25.0-py2.py3-none-any.whl#sha256=ff6700a092e6eb7bba8917227f04621d9d99d0ee7938b7a501fbddd31c13e6f0"
 
 # install WMO software
 RUN pip3 install --no-cache-dir \
